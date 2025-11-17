@@ -1,0 +1,38 @@
+# coffee-ai-pii-storage/docker-compose.selectel.yml
+
+version: '3.8'
+
+services:
+  pii-storage:
+    build:
+      context: .
+      dockerfile: Dockerfile.selectel
+    container_name: coffee_pii_storage
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - ./app:/app/app:ro
+      - ./logs:/app/logs
+      - ./scripts:/app/scripts:ro
+    networks:
+      - pii_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: coffee_pii_nginx
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - pii-storage
+    networks:
+      - pii_network
+
+networks:
+  pii_network:
